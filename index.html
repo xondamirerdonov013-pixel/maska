@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MASKA</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(36, 243, 36, 0.22), transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(7, 161, 232, 0.24), transparent 44%),
+        radial-gradient(circle at 50% 85%, rgba(51, 37, 2, 0.2), transparent 45%),
+        linear-gradient(135deg, #f8fafc 0%, #e0f2fe 50%, #ecfdf5 100%);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #064e3b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    .scene {
+      perspective: 1200px;
+      width: 340px;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .box-3d {
+      width: 320px;
+      height: 190px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out;
+      cursor: grab;
+    }
+    .box-3d:active { cursor: grabbing; }
+
+    .face {
+      position: absolute;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      backface-visibility: hidden;
+    }
+
+    .front {
+      width: 320px;
+      height: 190px;
+      background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 42%, #bae6fd 100%);
+      transform: translateZ(35px);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow:
+        0 25px 50px rgba(14, 165, 233, 0.24),
+        0 10px 24px rgba(16, 185, 129, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      overflow: hidden;
+    }
+ 
+    .front::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 12px;
+      background: linear-gradient(90deg, #0bb7e7, #00d084, #facc15);
+    }
+
+    .front::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(
+        115deg,
+        transparent 35%,
+        rgba(255, 255, 255, 0.65) 50%,
+        transparent 65%
+      );
+      transform: translateX(-60%);
+      animation: shine 4.5s infinite ease-in-out;
+      pointer-events: none;
+    }
+    @keyframes shine {
+      0%, 100% { transform: translateX(-60%); }
+      50% { transform: translateX(60%); }
+    }
+
+    .back {
+      width: 320px;
+      height: 190px;
+      background: linear-gradient(145deg, #ffffff, #f0fdfa);
+      transform: rotateY(180deg) translateZ(35px);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #0f172a;
+      box-shadow: 0 22px 44px rgba(14, 165, 233, 0.2);
+    }
+
+    .top {
+      width: 320px;
+      height: 70px;
+      background: linear-gradient(90deg, #0284c7, #10b981, #eab308);
+      color: #fff;
+      transform: rotateX(90deg) translateZ(35px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+    }
+    .bottom {
+      width: 320px;
+      height: 70px;
+      background: linear-gradient(90deg, #bae6fd, #a7f3d0);
+      transform: rotateX(-90deg) translateZ(155px);
+    }
+
+  
+    .left {
+      width: 70px;
+      height: 190px;
+      background: linear-gradient(180deg, #0ea5e9, #10b981);
+      color: #fff;
+      transform: rotateY(-90deg) translateZ(35px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
+    .right {
+      width: 70px;
+      height: 190px;
+      background: linear-gradient(180deg, #fef08a, #bae6fd);
+      transform: rotateY(90deg) translateZ(285px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      font-size: 11px;
+      color: #064e3b;
+      font-weight: 700;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #047857;
+      background: rgba(16, 185, 129, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+    .brand {
+      font-size: 33px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #0284c7, #059669);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: 6px;
+    }
+    .dose {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f59e0b, #eab308);
+      color: #1e293b;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+    .front-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f766e;
+    }
+    .barcode {
+      width: 96px;
+      height: 26px;
+      background: repeating-linear-gradient(
+        90deg,
+        #0f172a 0px, #0f172a 2px,
+        transparent 2px, transparent 5px,
+        #0f172a 5px, #0f172a 6px,
+        transparent 6px, transparent 8px
+      );
+      opacity: 0.85;
+    }
+
+    
+    .blister-wrap {
+      transition: all 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(22px) scale(0.92);
+      opacity: 0.3;
+      pointer-events: none;
+    }
+    .blister-wrap.open {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .blister {
+      width: 344px;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #ffffff, #e0f2fe 55%, #d1fae5);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 20px 38px rgba(14, 165, 233, 0.2),
+        inset 0 2px 6px rgba(255, 255, 255, 0.9);
+    }
+    .blister-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: #0369a1;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .slot {
+      height: 46px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 25%, #ffffff, rgba(186, 230, 253, 0.65));
+      border: 1px solid #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: inset 0 2px 6px rgba(2, 132, 199, 0.16);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .slot:hover {
+      transform: scale(1.08);
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.25);
+    }
+    .tablet {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #fef9c3, #facc15 55%, #d97706);
+      box-shadow: 0 4px 10px rgba(217, 119, 6, 0.42);
+      transition: all 0.25s ease;
+    }
+    .slot.empty .tablet {
+      opacity: 0;
+      transform: scale(0.2);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button {
+      border: none;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      background: linear-gradient(90deg, #0ea5e9, #10b981);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(14, 165, 233, 0.3);
+      transition: transform 0.15s, filter 0.15s;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+    button.secondary {
+      background: rgba(255, 255, 255, 0.9);
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      box-shadow: 0 6px 14px rgba(14, 165, 233, 0.12);
+    }
+    button.secondary:hover { background: #ffffff; }
+    .note {
+      font-size: 12px;
+      color: #0f766e;
+      text-align: center;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scene">
+    <div class="box-3d" id="box3d">
+      <div class="face front">
+        <div>
+          <div class="tag">ichib tuzalib keting</div>
+          <div class="brand">MASKA</div>
+          <span class="dose">40 mg • 20 tabletka</span>
+        </div>
+        <div class="front-footer">
+          <span>Spazmolitik vosita</span>
+          <span>Ichishga • №20</span>
+        </div>
+      </div>
+
+
+      <div class="face back">
+        <div>
+          <strong>Tarkibi (1 tabletka):</strong><br />
+          Drotavarin gidroxlorid — 40 mg.<br /><br />
+          <strong>Saqlash sharoiti:</strong><br />
+          25 °C dan yuqori bolmagan, quruq va bolalar qoli yetmaydigan joyda.
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="barcode"></div>
+          <span>SER: 2026-01</span>
+        </div>
+      </div>
+
+      <div class="face top">
+        <span>MASKA 40 mg 2 ml</span>
+        <span>20 tab</span>
+      </div>
+      <div class="face bottom"></div>
+      <div class="face left">MASKA</div>
+      <div class="face right">EXP: 12/2028</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="toggleBlister">Dorinini ochish</button>
+    <button class="secondary" id="flipBtn">Orqa tomonini korish</button>
+    <button class="secondary" id="resetBtn">Tabletkalarni tiklash</button>
+  </div>
+
+  <div class="blister-wrap" id="blisterWrap">
+    <div class="blister">
+      <div class="blister-head">
+        <span>DORI • 10 TABLETKA </span>
+        <span id="leftCount">Qoldi: 10</span>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const box3d = document.getElementById('box3d');
+    const blisterWrap = document.getElementById('blisterWrap');
+    const toggleBlister = document.getElementById('toggleBlister');
+    const flipBtn = document.getElementById('flipBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const grid = document.getElementById('grid');
+    const leftCount = document.getElementById('leftCount');
+
+    let isFlipped = false;
+    let isOpen = false;
+
+    window.addEventListener('mousemove', (e) => {
+      const rx = ((e.clientY / window.innerHeight) - 0.5) * -28;
+      const ry = ((e.clientX / window.innerWidth) - 0.5) * 40 + (isFlipped ? 180 : 0);
+      box3d.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    });
+
+    toggleBlister.addEventListener('click', () => {
+      isOpen = !isOpen;
+      blisterWrap.classList.toggle('open', isOpen);
+      toggleBlister.textContent = isOpen ? 'Blisterni yopish' : 'Blisterni ochish';
+    });
+
+
+    flipBtn.addEventListener('click', () => {
+      isFlipped = !isFlipped;
+      box3d.style.transform = `rotateY(${isFlipped ? 180 : 0}deg)`;
+      flipBtn.textContent = isFlipped ? 'Old tomonini ko‘rish' : 'Orqa tomonini ko‘rish';
+    });
+
+  
+    function buildBlister() {
+      grid.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'slot';
+        slot.innerHTML = '<div class="tablet"></div>';
+        slot.addEventListener('click', () => {
+          slot.classList.toggle('empty');
+          const remaining = grid.querySelectorAll('.slot:not(.empty)').length;
+          leftCount.textContent = `Qoldi: ${remaining}`;
+        });
+        grid.appendChild(slot);
+      }
+      leftCount.textContent = 'Qoldi: 10';
+    }
+
+    resetBtn.addEventListener('click', buildBlister);
+    buildBlister();
+  </script>
+</body>
+</html>
